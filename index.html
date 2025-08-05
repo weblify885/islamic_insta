@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Islamic Wisdom</title>
+    <style>
+        :root {
+            --card-bg: #000000;
+            --text-color: #FFFFFF;
+            --text-secondary: #AAAAAA;
+            --accent-color: #2E8B57; /* SeaGreen */
+            --heart-color: #E0245E;
+            --modal-bg: rgba(0, 0, 0, 0.7);
+            --modal-content-bg: #1C1C1E;
+            --overlay-bg: rgba(0, 0, 0, 0.4);
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            overflow: hidden; /* Prevent body scroll */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--card-bg);
+        }
+
+        .reels-container {
+            height: 100vh;
+            width: 100vw;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .post-card {
+            height: 100vh;
+            width: 100vw;
+            scroll-snap-align: start;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-sizing: border-box;
+            padding: 20px;
+            background-color: var(--card-bg);
+            overflow: hidden;
+        }
+        
+        .post-card-background {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100%;
+            height: 100%;
+            transform: translate(-50%, -50%);
+            object-fit: cover;
+            z-index: 0;
+        }
+
+        .post-card-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.1) 40%, rgba(0,0,0,0.1) 60%, rgba(0,0,0,0.6) 100%);
+            z-index: 1;
+        }
+        
+        .post-content {
+            text-align: center;
+            color: var(--text-color);
+            z-index: 2;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: opacity 0.8s ease-out 0.4s, transform 0.8s ease-out 0.4s;
+        }
+
+        .post-card.visible .post-content {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .post-content-arabic {
+            font-size: 2.2em;
+            direction: rtl;
+            font-family: 'Amiri', serif;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.6);
+        }
+
+        .post-content-text {
+            font-size: 1.3em;
+            line-height: 1.5;
+            max-width: 90%;
+            margin: 0 auto;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.7);
+        }
+
+        .post-overlay-ui {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            color: var(--text-color);
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+            z-index: 2;
+        }
+        
+        .post-header-info {
+            font-weight: 600;
+            font-size: 1.1em;
+            text-align: left;
+            flex-grow: 1;
+        }
+
+        .post-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .left-actions {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            z-index: 2;
+        }
+        
+        .action-button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-color);
+            margin-top: 15px;
+        }
+        
+        .action-button svg {
+            width: 32px;
+            height: 32px;
+            stroke: var(--text-color);
+            fill: none;
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            filter: drop-shadow(0 1px 2px rgba(0,0,0,0.7));
+            transition: transform 0.2s ease;
+        }
+        .action-button:active svg {
+            transform: scale(0.9);
+        }
+        
+        .action-button.liked svg {
+            fill: var(--heart-color);
+            stroke: var(--heart-color);
+        }
+
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--modal-bg);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .modal.show {
+            display: flex;
+            opacity: 1;
+        }
+        .modal-content {
+            background-color: var(--modal-content-bg);
+            color: var(--text-color);
+            padding: 25px;
+            border-radius: 12px;
+            max-width: 90%;
+            width: 500px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+        .modal.show .modal-content {
+            transform: scale(1);
+        }
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+        .modal h2 {
+            margin-top: 0;
+            color: var(--accent-color);
+        }
+        .modal p, .modal li {
+            line-height: 1.6;
+        }
+        .modal ul {
+            padding-left: 20px;
+        }
+        .modal code {
+            background-color: rgba(128, 128, 128, 0.2);
+            padding: 2px 5px;
+            border-radius: 4px;
+        }
+
+        .loader {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--text-secondary);
+            display: none;
+            z-index: 1001;
+        }
+        
+        .error-message {
+            text-align: center;
+            padding: 20px;
+            color: #FFD2D2;
+            background-color: #D8000C;
+            border-radius: 8px;
+            margin: 20px;
+            z-index: 2;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(0, 0, 0, 0.75);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="reels-container" id="reels-container">
+        <!-- Posts will be injected here by JavaScript -->
+    </div>
+    
+    <div class="loader" id="loader">Loading...</div>
+    <div class="toast" id="toast">Copied to clipboard!</div>
+
+    <!-- About Modal -->
+    <div class="modal" id="about-modal">
+        <div class="modal-content">
+            <span class="modal-close" id="modal-close-btn">&times;</span>
+            <h2>About Islamic Wisdom</h2>
+            <p>This app provides a focused, immersive feed of inspirational content from the Quran and the Sunnah, designed for reflection and remembrance.</p>
+            <h3>How Content is Sourced</h3>
+            <p>To ensure authenticity and variety, content is dynamically fetched from trusted public sources.</p>
+            <ul>
+                <li><strong>Quranic Verses:</strong> Sourced from <code>api.alquran.cloud</code>.</li>
+                <li><strong>Hadiths:</strong> Sourced from the <code>fawazahmed0/hadith-api</code> project.</li>
+                <li><strong>Quotes:</strong> A curated list of quotes from renowned Islamic scholars.</li>
+            </ul>
+            <h3>Personalized Feed</h3>
+            <p>When you "like" a post, the app learns your preferences and will try to show you more content of a similar type.</p>
+        </div>
+    </div>
+    
+    <script>
+        const reelsContainer = document.getElementById('reels-container');
+        const loader = document.getElementById('loader');
+        const toast = document.getElementById('toast');
+        const aboutModal = document.getElementById('about-modal');
+        const closeModalBtn = document.getElementById('modal-close-btn');
+
+        // --- DATA SOURCES ---
+        const localQuotes = [
+            { type: 'Quote', author: 'Imam Ali (AS)', text: 'The tongue is like a lion. If you let it loose, it will wound someone.', tags: ['character', 'speech'] },
+            { type: 'Quote', author: 'Imam Shafi`i', text: 'To be able to thank Allah for a blessing is a blessing within itself.', tags: ['gratitude', 'faith'] },
+            { type: 'Quote', author: 'Umar ibn Al-Khattab (RA)', text: 'Patience is a pillar of faith.', tags: ['patience', 'faith'] },
+        ];
+        
+        const hadithCollections = [
+            { name: 'bukhari', total: 7563, tag: 'Bukhari' },
+            { name: 'muslim', total: 7563, tag: 'Muslim' },
+            { name: 'abudawud', total: 5274, tag: 'Abu Dawud' },
+            { name: 'tirmidhi', total: 3956, tag: 'Tirmidhi' },
+        ];
+        
+        const backgroundMedia = [
+            { type: 'video', src: 'https://videos.pexels.com/video-files/4434246/4434246-hd_1920_1080_25fps.mp4' },
+            { type: 'video', src: 'https://videos.pexels.com/video-files/853870/853870-hd_1920_1080_25fps.mp4' },
+            { type: 'video', src: 'https://videos.pexels.com/video-files/4127239/4127239-hd_1080_1920_25fps.mp4' },
+            { type: 'video', src: 'https://videos.pexels.com/video-files/2099538/2099538-hd_1920_1080_30fps.mp4' },
+            { type: 'video', src: 'https://videos.pexels.com/video-files/4784333/4784333-hd_1920_1080_25fps.mp4' },
+            { type: 'video', src: 'https://videos.pexels.com/video-files/3209828/3209828-hd_1920_1080_25fps.mp4' },
+            { type: 'video', src: 'https://videos.pexels.com/video-files/5495834/5495834-hd_1920_1080_25fps.mp4' },
+            { type: 'image', src: 'https://images.pexels.com/photos/15286/pexels-photo.jpg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
+            { type: 'image', src: 'https://images.pexels.com/photos/36717/amazing-animal-beautiful-beautifull.jpg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
+            { type: 'image', src: 'https://images.pexels.com/photos/417074/pexels-photo-417074.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
+            { type: 'image', src: 'https://images.pexels.com/photos/268533/pexels-photo-268533.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
+            { type: 'image', src: 'https://images.pexels.com/photos/2365457/pexels-photo-2365457.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
+            { type: 'image', src: 'https://images.pexels.com/photos/1420440/pexels-photo-1420440.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
+            { type: 'image', src: 'https://images.pexels.com/photos/210186/pexels-photo-210186.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
+            { type: 'image', src: 'https://images.pexels.com/photos/3408744/pexels-photo-3408744.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
+            { type: 'video', src: 'https://videos.pexels.com/video-files/2422488/2422488-hd_1920_1080_25fps.mp4' },
+            { type: 'video', src: 'https://videos.pexels.com/video-files/2759484/2759484-hd_1920_1080_25fps.mp4' },
+            { type: 'video', src: 'https://videos.pexels.com/video-files/2792833/2792833-hd_1920_1080_24fps.mp4' },
+            { type: 'image', src: 'https://images.pexels.com/photos/1323550/pexels-photo-1323550.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
+            { type: 'image', src: 'https://images.pexels.com/photos/167699/pexels-photo-167699.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
+        ];
+
+        // --- RECOMMENDATION ENGINE ---
+        function getLikedTags() { return JSON.parse(localStorage.getItem('likedTags')) || {}; }
+        function addLikeToTag(tag) {
+            const tags = getLikedTags();
+            tags[tag] = (tags[tag] || 0) + 1;
+            localStorage.setItem('likedTags', JSON.stringify(tags));
+        }
+        function getRecommendedTopic() {
+            const tags = getLikedTags();
+            if (Object.keys(tags).length === 0) return null;
+            return Object.keys(tags).reduce((a, b) => tags[a] > tags[b] ? a : b);
+        }
+
+        // --- CONTENT FETCHING ---
+        const getRandomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+        async function fetchApi(url) {
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                return await response.json();
+            } catch (error) {
+                console.error("API Fetch Error:", error);
+                const errorCard = document.createElement('div');
+                errorCard.className = 'post-card visible';
+                errorCard.innerHTML = `<div class="error-message"><strong>Could not load content.</strong><br>Please check your internet connection and try again.</div>`;
+                reelsContainer.appendChild(errorCard);
+                throw error;
+            }
+        }
+        
+        async function fetchQuranVerse() {
+            const randomAyahNumber = getRandomInt(1, 6236);
+            const [translationData, arabicData] = await Promise.all([
+                fetchApi(`https://api.alquran.cloud/v1/ayah/${randomAyahNumber}/en.sahih`),
+                fetchApi(`https://api.alquran.cloud/v1/ayah/${randomAyahNumber}`)
+            ]);
+            if (!translationData || !arabicData || translationData.code !== 200 || arabicData.code !== 200) return null;
+            const verseInfo = translationData.data;
+            return {
+                id: `quran-${verseInfo.surah.number}-${verseInfo.numberInSurah}`,
+                type: 'Quran',
+                source: `Surah ${verseInfo.surah.englishName} (${verseInfo.surah.number}:${verseInfo.numberInSurah})`,
+                text: verseInfo.text,
+                arabic: arabicData.data.text,
+                tags: ['Quran', `Surah-${verseInfo.surah.number}`]
+            };
+        }
+
+        async function fetchHadith(collection = null) {
+            if (!collection) collection = hadithCollections[Math.floor(Math.random() * hadithCollections.length)];
+            const hadithNumber = getRandomInt(1, collection.total);
+            const [hadithData, arabicData] = await Promise.all([
+                 fetchApi(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-${collection.name}/${hadithNumber}.json`),
+                 fetchApi(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-${collection.name}/${hadithNumber}.json`)
+            ]);
+            if (!hadithData?.hadith?.[0] || !arabicData?.hadith?.[0]) return null;
+            return {
+                id: `hadith-${collection.name}-${hadithNumber}`,
+                type: 'Hadith',
+                source: `Sahih ${collection.tag}, Hadith ${hadithData.hadith[0].hadithnumber}`,
+                text: hadithData.hadith[0].text,
+                arabic: arabicData.hadith[0].text,
+                tags: ['Hadith', collection.tag]
+            };
+        }
+
+        function getLocalQuote() {
+            const quote = localQuotes[Math.floor(Math.random() * localQuotes.length)];
+            return { id: `quote-${quote.author.replace(/\s/g, '')}-${Date.now()}`, ...quote };
+        }
+        
+        // --- DOM MANIPULATION & UI ---
+        function getLikedPosts() { return JSON.parse(localStorage.getItem('likedPosts')) || []; }
+        
+        function triggerHaptic() {
+            if (navigator.vibrate) {
+                navigator.vibrate(50); // A short, gentle vibration
+            }
+        }
+
+        function createPostElement(postData) {
+            if (!postData) return;
+            const card = document.createElement('div');
+            card.className = 'post-card';
+            card.dataset.postId = postData.id;
+            card.dataset.tags = postData.tags.join(',');
+            
+            const isLiked = getLikedPosts().includes(postData.id);
+            const media = backgroundMedia[Math.floor(Math.random() * backgroundMedia.length)];
+
+            let backgroundElement = '';
+            if (media.type === 'video') {
+                backgroundElement = `<video class="post-card-background" src="${media.src}" autoplay muted loop playsinline></video>`;
+            } else {
+                backgroundElement = `<img class="post-card-background" src="${media.src}" alt="Background Image">`;
+            }
+
+            card.innerHTML = `
+                ${backgroundElement}
+                <div class="post-card-overlay"></div>
+                <div class="post-content">
+                    ${postData.arabic ? `<div class="post-content-arabic">${postData.arabic}</div>` : ''}
+                    <div class="post-content-text">${postData.text}</div>
+                </div>
+                <div class="post-overlay-ui">
+                    <div class="post-header-info">${postData.source || postData.author}</div>
+                    <div class="post-actions">
+                        <button class="action-button like-btn ${isLiked ? 'liked' : ''}">
+                            <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                        </button>
+                        <button class="action-button share-btn">
+                            <svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="left-actions">
+                    <button class="action-button info-btn">
+                         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    </button>
+                </div>
+            `;
+            
+            // --- Event Listeners for buttons ---
+            card.querySelector('.like-btn').addEventListener('click', (e) => {
+                const button = e.currentTarget;
+                let likedPosts = getLikedPosts();
+                button.classList.toggle('liked');
+                triggerHaptic();
+                if (button.classList.contains('liked')) {
+                    if (!likedPosts.includes(postData.id)) likedPosts.push(postData.id);
+                    postData.tags.forEach(tag => addLikeToTag(tag));
+                } else {
+                    likedPosts = likedPosts.filter(id => id !== postData.id);
+                }
+                localStorage.setItem('likedPosts', JSON.stringify(likedPosts));
+            });
+            
+            card.querySelector('.share-btn').addEventListener('click', () => {
+                const shareText = `${postData.text} \n\n— ${postData.source || postData.author}`;
+                if (navigator.share) {
+                    navigator.share({ title: 'Islamic Wisdom', text: shareText }).catch(console.error);
+                } else {
+                    navigator.clipboard.writeText(shareText).then(() => {
+                        toast.style.opacity = '1';
+                        setTimeout(() => { toast.style.opacity = '0'; }, 2000);
+                    });
+                }
+            });
+
+            card.querySelector('.info-btn').addEventListener('click', () => aboutModal.classList.add('show'));
+            
+            // Tap to pause/play video
+            if (media.type === 'video') {
+                const video = card.querySelector('video');
+                card.addEventListener('click', (e) => {
+                    // Make sure the click is not on a button
+                    if (e.target.closest('.action-button')) return;
+                    if (video.paused) {
+                        video.play();
+                    } else {
+                        video.pause();
+                    }
+                });
+            }
+
+            reelsContainer.appendChild(card);
+            cardObserver.observe(card);
+        }
+
+        // --- MODAL LOGIC ---
+        closeModalBtn.addEventListener('click', () => aboutModal.classList.remove('show'));
+        aboutModal.addEventListener('click', (e) => { if (e.target === aboutModal) aboutModal.classList.remove('show'); });
+
+        // --- MAIN LOGIC ---
+        let isLoading = false;
+        let postQueue = [];
+
+        async function fillQueue() {
+            if (postQueue.length >= 5) return; 
+            const fetcher = Math.random() < 0.5 ? fetchQuranVerse : (Math.random() < 0.9 ? fetchHadith : getLocalQuote);
+            try {
+                const post = await fetcher();
+                if(post) postQueue.push(post);
+            } catch (error) {
+                console.log("Stopping queue fill due to error.");
+            }
+        }
+
+        function addPostFromQueue() {
+            if (postQueue.length > 0) {
+                createPostElement(postQueue.shift());
+            }
+            if (postQueue.length < 3 && !isLoading) {
+                loadInitialPosts();
+            }
+        }
+
+        async function loadInitialPosts() {
+            if(isLoading) return;
+            isLoading = true;
+            loader.style.display = 'block';
+            await Promise.all([fillQueue(), fillQueue(), fillQueue()]);
+            if(reelsContainer.children.length === 0 && postQueue.length > 0) {
+                addPostFromQueue();
+                addPostFromQueue();
+            }
+            isLoading = false;
+            loader.style.display = 'none';
+        }
+
+        // --- OBSERVERS ---
+        const cardObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    const video = entry.target.querySelector('video');
+                    if (video) video.play().catch(e => console.log("Video autoplay was prevented."));
+                } else {
+                    const video = entry.target.querySelector('video');
+                    if (video) video.pause();
+                }
+            });
+        }, { threshold: 0.6 });
+
+        const scrollObserver = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting && !isLoading) addPostFromQueue();
+        }, { threshold: 0.8 });
+
+        function observeLastPost() {
+            scrollObserver.disconnect();
+            const posts = reelsContainer.querySelectorAll('.post-card');
+            if (posts.length > 1) scrollObserver.observe(posts[posts.length - 2]);
+        }
+        
+        const mutationObserver = new MutationObserver(observeLastPost);
+        mutationObserver.observe(reelsContainer, { childList: true });
+        
+        window.addEventListener('DOMContentLoaded', () => {
+            loadInitialPosts();
+        });
+
+    </script>
+</body>
+</html>
