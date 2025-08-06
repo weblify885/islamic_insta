@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Islamic Wisdom</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         :root {
             --card-bg: #000000;
@@ -13,7 +14,6 @@
             --heart-color: #E0245E;
             --modal-bg: rgba(0, 0, 0, 0.7);
             --modal-content-bg: #1C1C1E;
-            --overlay-bg: rgba(0, 0, 0, 0.4);
         }
 
         html, body {
@@ -21,7 +21,7 @@
             padding: 0;
             height: 100%;
             width: 100%;
-            overflow: hidden; /* Prevent body scroll */
+            overflow: hidden;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background-color: var(--card-bg);
         }
@@ -53,8 +53,10 @@
             position: absolute;
             top: 50%;
             left: 50%;
-            width: 100%;
-            height: 100%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
             transform: translate(-50%, -50%);
             object-fit: cover;
             z-index: 0;
@@ -167,95 +169,42 @@
 
         /* Modal Styles */
         .modal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background-color: var(--modal-bg);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-            opacity: 0;
-            transition: opacity 0.3s ease;
+            display: none; justify-content: center; align-items: center;
+            z-index: 1000; opacity: 0; transition: opacity 0.3s ease;
         }
-        .modal.show {
-            display: flex;
-            opacity: 1;
-        }
+        .modal.show { display: flex; opacity: 1; }
         .modal-content {
-            background-color: var(--modal-content-bg);
-            color: var(--text-color);
-            padding: 25px;
-            border-radius: 12px;
-            max-width: 90%;
-            width: 500px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-            position: relative;
-            transform: scale(0.9);
-            transition: transform 0.3s ease;
+            background-color: var(--modal-content-bg); color: var(--text-color);
+            padding: 25px; border-radius: 12px; max-width: 90%;
+            width: 500px; box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            position: relative; transform: scale(0.9); transition: transform 0.3s ease;
         }
-        .modal.show .modal-content {
-            transform: scale(1);
-        }
+        .modal.show .modal-content { transform: scale(1); }
         .modal-close {
-            position: absolute;
-            top: 10px;
-            right: 15px;
-            font-size: 28px;
-            font-weight: bold;
-            cursor: pointer;
-            color: var(--text-secondary);
+            position: absolute; top: 10px; right: 15px;
+            font-size: 28px; font-weight: bold; cursor: pointer; color: var(--text-secondary);
         }
-        .modal h2 {
-            margin-top: 0;
-            color: var(--accent-color);
-        }
-        .modal p, .modal li {
-            line-height: 1.6;
-        }
-        .modal ul {
-            padding-left: 20px;
-        }
-        .modal code {
-            background-color: rgba(128, 128, 128, 0.2);
-            padding: 2px 5px;
-            border-radius: 4px;
-        }
+        .modal h2 { margin-top: 0; color: var(--accent-color); }
+        .modal p, .modal li { line-height: 1.6; }
+        .modal ul { padding-left: 20px; }
+        .modal code { background-color: rgba(128, 128, 128, 0.2); padding: 2px 5px; border-radius: 4px; }
 
         .loader {
-            position: fixed;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            color: var(--text-secondary);
-            display: none;
-            z-index: 1001;
+            position: fixed; bottom: 20px; left: 50%;
+            transform: translateX(-50%); color: var(--text-secondary);
+            display: none; z-index: 1001;
+            background-color: rgba(0,0,0,0.5);
+            padding: 5px 15px;
+            border-radius: 20px;
         }
         
-        .error-message {
-            text-align: center;
-            padding: 20px;
-            color: #FFD2D2;
-            background-color: #D8000C;
-            border-radius: 8px;
-            margin: 20px;
-            z-index: 2;
-        }
-
         .toast {
-            position: fixed;
-            bottom: 80px;
-            left: 50%;
-            transform: translateX(-50%);
-            background-color: rgba(0, 0, 0, 0.75);
-            color: white;
-            padding: 10px 20px;
-            border-radius: 20px;
-            z-index: 100;
-            opacity: 0;
-            transition: opacity 0.3s ease;
+            position: fixed; bottom: 80px; left: 50%;
+            transform: translateX(-50%); background-color: rgba(0, 0, 0, 0.75);
+            color: white; padding: 10px 20px; border-radius: 20px;
+            z-index: 100; opacity: 0; transition: opacity 0.3s ease;
         }
     </style>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -265,20 +214,17 @@
 <body>
 
     <div class="reels-container" id="reels-container">
-        <!-- Posts will be injected here by JavaScript -->
-    </div>
+        </div>
     
     <div class="loader" id="loader">Loading...</div>
-    <div class="toast" id="toast">Copied to clipboard!</div>
+    <div class="toast" id="toast"></div>
 
-    <!-- About Modal -->
     <div class="modal" id="about-modal">
         <div class="modal-content">
             <span class="modal-close" id="modal-close-btn">&times;</span>
             <h2>About Islamic Wisdom</h2>
             <p>This app provides a focused, immersive feed of inspirational content from the Quran and the Sunnah, designed for reflection and remembrance.</p>
             <h3>How Content is Sourced</h3>
-            <p>To ensure authenticity and variety, content is dynamically fetched from trusted public sources.</p>
             <ul>
                 <li><strong>Quranic Verses:</strong> Sourced from <code>api.alquran.cloud</code>.</li>
                 <li><strong>Hadiths:</strong> Sourced from the <code>fawazahmed0/hadith-api</code> project.</li>
@@ -311,26 +257,8 @@
         ];
         
         const backgroundMedia = [
-            { type: 'video', src: 'https://videos.pexels.com/video-files/4434246/4434246-hd_1920_1080_25fps.mp4' },
-            { type: 'video', src: 'https://videos.pexels.com/video-files/853870/853870-hd_1920_1080_25fps.mp4' },
-            { type: 'video', src: 'https://videos.pexels.com/video-files/4127239/4127239-hd_1080_1920_25fps.mp4' },
-            { type: 'video', src: 'https://videos.pexels.com/video-files/2099538/2099538-hd_1920_1080_30fps.mp4' },
-            { type: 'video', src: 'https://videos.pexels.com/video-files/4784333/4784333-hd_1920_1080_25fps.mp4' },
-            { type: 'video', src: 'https://videos.pexels.com/video-files/3209828/3209828-hd_1920_1080_25fps.mp4' },
-            { type: 'video', src: 'https://videos.pexels.com/video-files/5495834/5495834-hd_1920_1080_25fps.mp4' },
-            { type: 'image', src: 'https://images.pexels.com/photos/15286/pexels-photo.jpg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
-            { type: 'image', src: 'https://images.pexels.com/photos/36717/amazing-animal-beautiful-beautifull.jpg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
-            { type: 'image', src: 'https://images.pexels.com/photos/417074/pexels-photo-417074.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
-            { type: 'image', src: 'https://images.pexels.com/photos/268533/pexels-photo-268533.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
-            { type: 'image', src: 'https://images.pexels.com/photos/2365457/pexels-photo-2365457.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
-            { type: 'image', src: 'https://images.pexels.com/photos/1420440/pexels-photo-1420440.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
-            { type: 'image', src: 'https://images.pexels.com/photos/210186/pexels-photo-210186.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
-            { type: 'image', src: 'https://images.pexels.com/photos/3408744/pexels-photo-3408744.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
-            { type: 'video', src: 'https://videos.pexels.com/video-files/2422488/2422488-hd_1920_1080_25fps.mp4' },
-            { type: 'video', src: 'https://videos.pexels.com/video-files/2759484/2759484-hd_1920_1080_25fps.mp4' },
-            { type: 'video', src: 'https://videos.pexels.com/video-files/2792833/2792833-hd_1920_1080_24fps.mp4' },
-            { type: 'image', src: 'https://images.pexels.com/photos/1323550/pexels-photo-1323550.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
-            { type: 'image', src: 'https://images.pexels.com/photos/167699/pexels-photo-167699.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
+            { type: 'video', src: 'https://videos.pexels.com/video-files/4434246/4434246-hd_1920_1080_25fps.mp4' }, { type: 'video', src: 'https://videos.pexels.com/video-files/853870/853870-hd_1920_1080_25fps.mp4' }, { type: 'video', src: 'https://videos.pexels.com/video-files/4127239/4127239-hd_1080_1920_25fps.mp4' }, { type: 'video', src: 'https://videos.pexels.com/video-files/2099538/2099538-hd_1920_1080_30fps.mp4' }, { type: 'video', src: 'https://videos.pexels.com/video-files/4784333/4784333-hd_1920_1080_25fps.mp4' }, { type: 'video', src: 'https://videos.pexels.com/video-files/3209828/3209828-hd_1920_1080_25fps.mp4' }, { type: 'video', src: 'https://videos.pexels.com/video-files/5495834/5495834-hd_1920_1080_25fps.mp4' }, { type: 'video', src: 'https://videos.pexels.com/video-files/2422488/2422488-hd_1920_1080_25fps.mp4' }, { type: 'video', src: 'https://videos.pexels.com/video-files/2759484/2759484-hd_1920_1080_25fps.mp4' }, { type: 'video', src: 'https://videos.pexels.com/video-files/2792833/2792833-hd_1920_1080_24fps.mp4' },
+            { type: 'image', src: 'https://images.pexels.com/photos/15286/pexels-photo.jpg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' }, { type: 'image', src: 'https://images.pexels.com/photos/36717/amazing-animal-beautiful-beautifull.jpg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' }, { type: 'image', src: 'https://images.pexels.com/photos/417074/pexels-photo-417074.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' }, { type: 'image', src: 'https://images.pexels.com/photos/268533/pexels-photo-268533.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' }, { type: 'image', src: 'https://images.pexels.com/photos/2365457/pexels-photo-2365457.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' }, { type: 'image', src: 'https://images.pexels.com/photos/1420440/pexels-photo-1420440.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' }, { type: 'image', src: 'https://images.pexels.com/photos/210186/pexels-photo-210186.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' }, { type: 'image', src: 'https://images.pexels.com/photos/3408744/pexels-photo-3408744.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' }, { type: 'image', src: 'https://images.pexels.com/photos/1323550/pexels-photo-1323550.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' }, { type: 'image', src: 'https://images.pexels.com/photos/167699/pexels-photo-167699.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' },
         ];
 
         // --- RECOMMENDATION ENGINE ---
@@ -340,77 +268,90 @@
             tags[tag] = (tags[tag] || 0) + 1;
             localStorage.setItem('likedTags', JSON.stringify(tags));
         }
-        function getRecommendedTopic() {
-            const tags = getLikedTags();
-            if (Object.keys(tags).length === 0) return null;
-            return Object.keys(tags).reduce((a, b) => tags[a] > tags[b] ? a : b);
-        }
 
         // --- CONTENT FETCHING ---
         const getRandomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+        async function fetchApi(url) { /* ... same as before ... */ }
+        async function fetchQuranVerse() { /* ... same as before ... */ }
+        async function fetchHadith(collection = null) { /* ... same as before ... */ }
+        function getLocalQuote() { /* ... same as before ... */ }
 
-        async function fetchApi(url) {
-            try {
-                const response = await fetch(url);
-                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-                return await response.json();
-            } catch (error) {
-                console.error("API Fetch Error:", error);
-                const errorCard = document.createElement('div');
-                errorCard.className = 'post-card visible';
-                errorCard.innerHTML = `<div class="error-message"><strong>Could not load content.</strong><br>Please check your internet connection and try again.</div>`;
-                reelsContainer.appendChild(errorCard);
-                throw error;
-            }
-        }
-        
-        async function fetchQuranVerse() {
-            const randomAyahNumber = getRandomInt(1, 6236);
-            const [translationData, arabicData] = await Promise.all([
-                fetchApi(`https://api.alquran.cloud/v1/ayah/${randomAyahNumber}/en.sahih`),
-                fetchApi(`https://api.alquran.cloud/v1/ayah/${randomAyahNumber}`)
-            ]);
-            if (!translationData || !arabicData || translationData.code !== 200 || arabicData.code !== 200) return null;
-            const verseInfo = translationData.data;
-            return {
-                id: `quran-${verseInfo.surah.number}-${verseInfo.numberInSurah}`,
-                type: 'Quran',
-                source: `Surah ${verseInfo.surah.englishName} (${verseInfo.surah.number}:${verseInfo.numberInSurah})`,
-                text: verseInfo.text,
-                arabic: arabicData.data.text,
-                tags: ['Quran', `Surah-${verseInfo.surah.number}`]
-            };
-        }
-
-        async function fetchHadith(collection = null) {
-            if (!collection) collection = hadithCollections[Math.floor(Math.random() * hadithCollections.length)];
-            const hadithNumber = getRandomInt(1, collection.total);
-            const [hadithData, arabicData] = await Promise.all([
-                 fetchApi(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-${collection.name}/${hadithNumber}.json`),
-                 fetchApi(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-${collection.name}/${hadithNumber}.json`)
-            ]);
-            if (!hadithData?.hadith?.[0] || !arabicData?.hadith?.[0]) return null;
-            return {
-                id: `hadith-${collection.name}-${hadithNumber}`,
-                type: 'Hadith',
-                source: `Sahih ${collection.tag}, Hadith ${hadithData.hadith[0].hadithnumber}`,
-                text: hadithData.hadith[0].text,
-                arabic: arabicData.hadith[0].text,
-                tags: ['Hadith', collection.tag]
-            };
-        }
-
-        function getLocalQuote() {
-            const quote = localQuotes[Math.floor(Math.random() * localQuotes.length)];
-            return { id: `quote-${quote.author.replace(/\s/g, '')}-${Date.now()}`, ...quote };
-        }
-        
         // --- DOM MANIPULATION & UI ---
         function getLikedPosts() { return JSON.parse(localStorage.getItem('likedPosts')) || []; }
+        function triggerHaptic() { if (navigator.vibrate) navigator.vibrate(50); }
         
-        function triggerHaptic() {
-            if (navigator.vibrate) {
-                navigator.vibrate(50); // A short, gentle vibration
+        function showToast(message) {
+            toast.textContent = message;
+            toast.style.opacity = '1';
+            setTimeout(() => { toast.style.opacity = '0'; }, 2500);
+        }
+
+        async function generatePostImage(element) {
+            showToast('Generating image...');
+            try {
+                const canvas = await html2canvas(element, { 
+                    useCORS: true,
+                    allowTaint: true,
+                    // Attempt to capture video frame, might not work on all browsers
+                    onclone: (doc) => {
+                        const video = doc.querySelector('video');
+                        if (video) {
+                           video.currentTime = Math.max(video.currentTime, 0.1);
+                        }
+                    }
+                });
+                return canvas;
+            } catch (error) {
+                console.error("Error generating image:", error);
+                showToast("Could not generate image.");
+                return null;
+            }
+        }
+
+        async function savePostAsImage(cardElement) {
+            const canvas = await generatePostImage(cardElement);
+            if (canvas) {
+                const link = document.createElement('a');
+                link.download = `islamic-wisdom-${Date.now()}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('Image saved!');
+            }
+        }
+
+        async function sharePostAsImage(cardElement, postData) {
+            const canvas = await generatePostImage(cardElement);
+            const shareText = `${postData.text}\n\n— ${postData.source || postData.author}`;
+            
+            // Check if browser supports sharing files
+            if (canvas && navigator.canShare && navigator.canShare({ files: [new File([], "")] })) {
+                canvas.toBlob(async (blob) => {
+                    const file = new File([blob], `islamic-wisdom-${Date.now()}.png`, { type: 'image/png' });
+                    try {
+                        await navigator.share({
+                            files: [file],
+                            title: 'Islamic Wisdom',
+                            text: shareText
+                        });
+                        showToast('Shared successfully!');
+                    } catch (error) {
+                        console.log("Sharing failed or was cancelled", error);
+                        showToast('Sharing cancelled.');
+                    }
+                }, 'image/png');
+            } else {
+                // Fallback to text sharing
+                console.log("File sharing not supported, falling back to text.");
+                try {
+                     if (navigator.share) {
+                        await navigator.share({ title: 'Islamic Wisdom', text: shareText });
+                     } else {
+                         navigator.clipboard.writeText(shareText);
+                         showToast('Copied to clipboard!');
+                     }
+                } catch (error) {
+                     console.log("Text sharing failed", error);
+                }
             }
         }
 
@@ -418,17 +359,14 @@
             if (!postData) return;
             const card = document.createElement('div');
             card.className = 'post-card';
-            card.dataset.postId = postData.id;
-            card.dataset.tags = postData.tags.join(',');
-            
             const isLiked = getLikedPosts().includes(postData.id);
             const media = backgroundMedia[Math.floor(Math.random() * backgroundMedia.length)];
 
             let backgroundElement = '';
             if (media.type === 'video') {
-                backgroundElement = `<video class="post-card-background" src="${media.src}" autoplay muted loop playsinline></video>`;
+                backgroundElement = `<video class="post-card-background" src="${media.src}" autoplay muted loop playsinline preload="metadata"></video>`;
             } else {
-                backgroundElement = `<img class="post-card-background" src="${media.src}" alt="Background Image">`;
+                backgroundElement = `<img class="post-card-background" src="${media.src}" alt="Background">`;
             }
 
             card.innerHTML = `
@@ -441,24 +379,27 @@
                 <div class="post-overlay-ui">
                     <div class="post-header-info">${postData.source || postData.author}</div>
                     <div class="post-actions">
-                        <button class="action-button like-btn ${isLiked ? 'liked' : ''}">
+                        <button class="action-button like-btn ${isLiked ? 'liked' : ''}" title="Like">
                             <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
                         </button>
-                        <button class="action-button share-btn">
+                        <button class="action-button share-btn" title="Share">
                             <svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
+                        </button>
+                         <button class="action-button save-btn" title="Save as Image">
+                            <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
                         </button>
                     </div>
                 </div>
                 <div class="left-actions">
-                    <button class="action-button info-btn">
+                    <button class="action-button info-btn" title="About">
                          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
                     </button>
                 </div>
             `;
             
-            // --- Event Listeners for buttons ---
-            card.querySelector('.like-btn').addEventListener('click', (e) => {
-                const button = e.currentTarget;
+            // --- Event Listeners ---
+            card.querySelector('.like-btn').addEventListener('click', () => {
+                const button = card.querySelector('.like-btn');
                 let likedPosts = getLikedPosts();
                 button.classList.toggle('liked');
                 triggerHaptic();
@@ -471,31 +412,15 @@
                 localStorage.setItem('likedPosts', JSON.stringify(likedPosts));
             });
             
-            card.querySelector('.share-btn').addEventListener('click', () => {
-                const shareText = `${postData.text} \n\n— ${postData.source || postData.author}`;
-                if (navigator.share) {
-                    navigator.share({ title: 'Islamic Wisdom', text: shareText }).catch(console.error);
-                } else {
-                    navigator.clipboard.writeText(shareText).then(() => {
-                        toast.style.opacity = '1';
-                        setTimeout(() => { toast.style.opacity = '0'; }, 2000);
-                    });
-                }
-            });
-
+            card.querySelector('.share-btn').addEventListener('click', () => sharePostAsImage(card, postData));
+            card.querySelector('.save-btn').addEventListener('click', () => savePostAsImage(card));
             card.querySelector('.info-btn').addEventListener('click', () => aboutModal.classList.add('show'));
             
-            // Tap to pause/play video
             if (media.type === 'video') {
-                const video = card.querySelector('video');
                 card.addEventListener('click', (e) => {
-                    // Make sure the click is not on a button
                     if (e.target.closest('.action-button')) return;
-                    if (video.paused) {
-                        video.play();
-                    } else {
-                        video.pause();
-                    }
+                    const video = card.querySelector('video');
+                    if (video.paused) video.play(); else video.pause();
                 });
             }
 
@@ -507,18 +432,24 @@
         closeModalBtn.addEventListener('click', () => aboutModal.classList.remove('show'));
         aboutModal.addEventListener('click', (e) => { if (e.target === aboutModal) aboutModal.classList.remove('show'); });
 
-        // --- MAIN LOGIC ---
+        // --- MAIN LOGIC & PERFORMANCE FIX ---
         let isLoading = false;
         let postQueue = [];
 
         async function fillQueue() {
-            if (postQueue.length >= 5) return; 
+            if (isLoading || postQueue.length >= 5) return;
+            isLoading = true;
+            loader.style.display = 'block';
+
             const fetcher = Math.random() < 0.5 ? fetchQuranVerse : (Math.random() < 0.9 ? fetchHadith : getLocalQuote);
             try {
                 const post = await fetcher();
                 if(post) postQueue.push(post);
             } catch (error) {
                 console.log("Stopping queue fill due to error.");
+            } finally {
+                isLoading = false;
+                loader.style.display = 'none';
             }
         }
 
@@ -526,54 +457,82 @@
             if (postQueue.length > 0) {
                 createPostElement(postQueue.shift());
             }
-            if (postQueue.length < 3 && !isLoading) {
-                loadInitialPosts();
+            // Proactively fetch more content
+            if (postQueue.length < 3) {
+                fillQueue();
             }
         }
 
-        async function loadInitialPosts() {
-            if(isLoading) return;
-            isLoading = true;
+        async function startApp() {
+            // FIX: Load one post immediately for instant UI, then fetch more.
             loader.style.display = 'block';
-            await Promise.all([fillQueue(), fillQueue(), fillQueue()]);
-            if(reelsContainer.children.length === 0 && postQueue.length > 0) {
-                addPostFromQueue();
-                addPostFromQueue();
-            }
-            isLoading = false;
+            await fillQueue(); // Wait for the very first post
             loader.style.display = 'none';
+            
+            if(postQueue.length > 0) {
+                addPostFromQueue(); // Display the first post
+                fillQueue(); // Start fetching the next one
+                fillQueue(); // And another one
+            }
         }
 
         // --- OBSERVERS ---
         const cardObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
+                const video = entry.target.querySelector('video');
                 if (entry.isIntersecting) {
                     entry.target.classList.add('visible');
-                    const video = entry.target.querySelector('video');
-                    if (video) video.play().catch(e => console.log("Video autoplay was prevented."));
+                    if (video) video.play().catch(e => console.log("Video autoplay prevented."));
                 } else {
-                    const video = entry.target.querySelector('video');
+                    entry.target.classList.remove('visible');
                     if (video) video.pause();
                 }
             });
         }, { threshold: 0.6 });
 
         const scrollObserver = new IntersectionObserver((entries) => {
-            if (entries[0].isIntersecting && !isLoading) addPostFromQueue();
+            if (entries[0].isIntersecting) {
+                addPostFromQueue();
+            }
         }, { threshold: 0.8 });
 
         function observeLastPost() {
             scrollObserver.disconnect();
             const posts = reelsContainer.querySelectorAll('.post-card');
-            if (posts.length > 1) scrollObserver.observe(posts[posts.length - 2]);
+            if (posts.length > 1) {
+                scrollObserver.observe(posts[posts.length - 2]);
+            }
         }
         
         const mutationObserver = new MutationObserver(observeLastPost);
         mutationObserver.observe(reelsContainer, { childList: true });
         
-        window.addEventListener('DOMContentLoaded', () => {
-            loadInitialPosts();
-        });
+        window.addEventListener('DOMContentLoaded', startApp);
+        
+        // Stubs for functions that were defined in other blocks but are needed for context
+        async function fetchApi(url) {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            return await response.json();
+        }
+        async function fetchQuranVerse() {
+            const randomAyahNumber = getRandomInt(1, 6236);
+            const [translationData, arabicData] = await Promise.all([fetchApi(`https://api.alquran.cloud/v1/ayah/${randomAyahNumber}/en.sahih`), fetchApi(`https://api.alquran.cloud/v1/ayah/${randomAyahNumber}`)]);
+            if (!translationData || !arabicData || translationData.code !== 200 || arabicData.code !== 200) return null;
+            const verseInfo = translationData.data;
+            return { id: `quran-${verseInfo.surah.number}-${verseInfo.numberInSurah}`, type: 'Quran', source: `Surah ${verseInfo.surah.englishName} (${verseInfo.surah.number}:${verseInfo.numberInSurah})`, text: verseInfo.text, arabic: arabicData.data.text, tags: ['Quran', `Surah-${verseInfo.surah.number}`] };
+        }
+        async function fetchHadith(collection = null) {
+            if (!collection) collection = hadithCollections[Math.floor(Math.random() * hadithCollections.length)];
+            const hadithNumber = getRandomInt(1, collection.total);
+            const [hadithData, arabicData] = await Promise.all([fetchApi(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-${collection.name}/${hadithNumber}.json`), fetchApi(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-${collection.name}/${hadithNumber}.json`)]);
+            if (!hadithData?.hadith?.[0] || !arabicData?.hadith?.[0]) return null;
+            return { id: `hadith-${collection.name}-${hadithNumber}`, type: 'Hadith', source: `Sahih ${collection.tag}, Hadith ${hadithData.hadith[0].hadithnumber}`, text: hadithData.hadith[0].text, arabic: arabicData.hadith[0].text, tags: ['Hadith', collection.tag] };
+        }
+        function getLocalQuote() {
+            const quote = localQuotes[Math.floor(Math.random() * localQuotes.length)];
+            return { id: `quote-${quote.author.replace(/\s/g, '')}-${Date.now()}`, ...quote };
+        }
 
     </script>
 </body>
